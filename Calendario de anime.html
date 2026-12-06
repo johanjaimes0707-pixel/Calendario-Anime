@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calendario de anime</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f4ff;--sf:#fff;--tx:#1b1740;--mu:#6c6890;--bd:#e2ddf7;--ac:#ff4f8b;--acx:#fff;--cr:#f47521;--nf:#e50914;--hi:#00a3c4;--ot:#7b6cf6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13102a;--sf:#1e1a3d;--tx:#f1eeff;--mu:#a9a4d0;--bd:#342e63;--ac:#ff6fa0;--acx:#1b1740}}
+:root[data-theme="dark"]{--bg:#13102a;--sf:#1e1a3d;--tx:#f1eeff;--mu:#a9a4d0;--bd:#342e63;--ac:#ff6fa0;--acx:#1b1740}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:500 15px/1.45 "Zen Maru Gothic",system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+main{max-width:620px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:26px;font-weight:900;margin:0 0 2px}
+p.sub{margin:0 0 12px;color:var(--mu)}
+select,input,button{font:inherit;color:var(--tx);background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:10px 12px}
+button{cursor:pointer;min-height:44px}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:8px 0 10px;margin:0 -16px 8px;padding-left:16px;padding-right:16px;border-bottom:1px solid var(--bd)}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px}
+.chip{border-radius:99px;white-space:nowrap;padding:6px 14px;min-height:36px}
+.chip.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.week{display:flex;gap:6px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;flex:1}
+.d{display:flex;flex-direction:column;align-items:center;padding:6px 0;font-weight:900;line-height:1.2}
+.d small{color:var(--mu);font-weight:500}
+.d i{font-style:normal;font-size:11px;color:var(--ac)}
+.d.today{background:var(--ac);border-color:var(--ac);color:var(--acx)}
+.d.today small,.d.today i{color:var(--acx)}
+.nav{padding:0 12px}
+.day{scroll-margin-top:150px}
+h2{font-size:18px;font-weight:900;margin:18px 0 8px}
+.it{display:flex;gap:12px;background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:10px;margin-bottom:10px}
+.po{position:relative;flex:none;width:72px;height:101px;border-radius:10px;overflow:hidden;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:24px;background-size:cover;background-position:center}
+.po small{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:10px;font-weight:500;opacity:.9}
+.inf{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.t{font-weight:700;line-height:1.25}
+.pl{align-self:flex-start;font-size:12px;font-weight:700;color:#fff;border-radius:99px;padding:2px 10px;background:var(--c)}
+.h{margin-top:auto;font-weight:900;font-size:20px}
+.h.n{font-size:13px;font-weight:500;color:var(--mu)}
+.x{align-self:flex-start;padding:0 10px;min-height:32px}
+.empty{color:var(--mu);padding:10px 14px;border:1px dashed var(--bd);border-radius:12px}
+.pend{color:var(--mu);font-size:14px;margin:8px 0 0;padding-left:18px}
+details{margin-top:18px;background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:12px 14px}
+summary{font-weight:900;cursor:pointer}
+form{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+form .w{grid-column:1/-1}
+form .go{background:var(--ac);color:var(--acx);border-color:var(--ac);font-weight:700}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.note{font-size:13px;color:var(--mu);margin-top:16px}
+</style></head><body><main>
+<h1>Calendario de anime</h1>
+<p class="sub">Otoño 2026: toca un día para ir a él y toca una portada para cambiarla.</p>
+<div class="top">
+<div class="chips" id="chips"></div>
+<div class="week"><button class="nav" id="prev" aria-label="Semana anterior">‹</button><div class="days" id="days"></div><button class="nav" id="next" aria-label="Semana siguiente">›</button></div>
+</div>
+<div id="list"></div>
+<div class="row"><button id="hoy">Volver a hoy</button><label>Zona horaria <select id="tz"></select></label></div>
+<details><summary>Sin día u hora confirmados</summary><ul class="pend" id="pend"></ul></details>
+<details><summary>Añadir mi propio anime</summary>
+<form id="f"><input class="w" id="fn" placeholder="Título" required>
+<select id="fp"><option>Crunchyroll</option><option>Netflix</option><option>HIDIVE</option><option>Disney+</option><option>Prime Video</option><option>Otra</option></select>
+<select id="fd"><option value="1">Lunes</option><option value="2">Martes</option><option value="3">Miércoles</option><option value="4">Jueves</option><option value="5">Viernes</option><option value="6">Sábado</option><option value="0">Domingo</option></select>
+<input class="w" id="ft" type="time" aria-label="Hora en tu zona horaria"><button class="w go">Guardar</button></form></details>
+<p class="note">Las portadas no se pueden cargar desde internet en esta página, así que cada anime muestra un póster de color. Sube tu imagen tocándolo y quedará guardada en este dispositivo. Las horas solo aparecen cuando están confirmadas; confírmalas en la plataforma. Datos del 5 de diciembre de 2026.</p>
+</main>
+<script>
+const E=[
+["The Apothecary Diaries T3","Crunchyroll",5,"14:00","2026-10-02","2026-12-31"],
+["Overgeared","Crunchyroll",0,null,"2026-09-27","2026-12-31"],
+["As a Reincarnated Aristocrat, I’ll Use My Appraisal Skill to Rise in the World T3","Crunchyroll",0,null,"2026-09-27","2026-12-31"],
+["A Wild Last Boss Appeared! T2","Crunchyroll",6,null,"2026-09-26","2026-12-31"],
+["The Detective Is Already Dead T2","Netflix",3,null,"2026-10-07","2026-12-31"],
+["Dragon Ball Super: Beerus","Netflix",0,null,"2026-10-11","2026-12-31"],
+["Ranma ½ T3 (final)","Netflix",6,null,"2026-09-01","2026-12-19"],
+["The Ramparts of Ice T2 (final)","Netflix",4,null,"2026-09-01","2026-12-31"]
+].map(a=>({t:a[0],p:a[1],w:a[2],h:a[3],s:a[4],e:a[5]}));
+const PEND=["Black Clover T2 · Crunchyroll, semanal","JoJo’s Bizarre Adventure: Steel Ball Run · Netflix, semanal","Blue Box T2 · Netflix, semanal","A Returner’s Magic Should Be Special T2 · Netflix","Firefly Wedding · Crunchyroll","Shangri-La Frontier T3 · Crunchyroll, 2027"];
+const COL={Crunchyroll:"var(--cr)",Netflix:"var(--nf)",HIDIVE:"var(--hi)"};
+const $=i=>document.getElementById(i),p2=n=>String(n).padStart(2,"0");
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||d)}catch(e){return JSON.parse(d)}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let custom=ld("anime_custom","[]"),imgs=ld("anime_img","{}");
+const key=d=>d.getUTCFullYear()+"-"+p2(d.getUTCMonth()+1)+"-"+p2(d.getUTCDate());
+const now=new Date(),today=new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()));
+let anchor=new Date(today),filt="Todas";
+const browser=Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC";let tz=browser;
+const zones=[...new Set([browser,"America/Mexico_City","America/Bogota","America/Lima","America/Santiago","America/Argentina/Buenos_Aires","Europe/Madrid","UTC","Asia/Tokyo"])];
+$("tz").innerHTML=zones.map(z=>`<option${z===tz?" selected":""}>${z}</option>`).join("");
+$("tz").onchange=e=>{tz=e.target.value;draw()};
+const all=()=>E.concat(custom);
+const occ=d=>all().filter(e=>e.w===d.getUTCDay()&&e.s<=key(d)&&key(d)<=e.e&&(filt==="Todas"||e.p===filt));
+function hora(e,d){if(!e.h)return null;if(e.loc)return e.h;const[h,m]=e.h.split(":");
+return new Intl.DateTimeFormat("es",{timeZone:tz,hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),+h,+m)))}
+function poster(t){let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))%360;
+const ini=t.replace(/[^\p{L}\s]/gu,"").split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+const st=imgs[t]?`background-image:url(${imgs[t]})`:`background-image:linear-gradient(160deg,hsl(${h} 70% 48%),hsl(${(h+55)%360} 70% 28%))`;
+return `<label class="po" style="${st}"><input type="file" accept="image/*" hidden data-k="${esc(t)}">${imgs[t]?"":ini+"<small>Subir portada</small>"}</label>`}
+const fmt=(d,o)=>new Intl.DateTimeFormat("es",{...o,timeZone:"UTC"}).format(d);
+function draw(){
+$("chips").innerHTML=["Todas",...new Set(all().map(e=>e.p))].map(x=>`<button class="chip${x===filt?" on":""}" data-p="${esc(x)}">${esc(x)}</button>`).join("");
+const mon=new Date(anchor);mon.setUTCDate(anchor.getUTCDate()-((anchor.getUTCDay()+6)%7));
+let s="",l="";
+for(let i=0;i<7;i++){const d=new Date(mon);d.setUTCDate(mon.getUTCDate()+i);const k=key(d),o=occ(d).sort((a,b)=>(hora(a,d)||"99").localeCompare(hora(b,d)||"99"));
+s+=`<button class="d${k===key(today)?" today":""}" data-d="${k}"><small>${fmt(d,{weekday:"short"})}</small>${d.getUTCDate()}<i>${o.length?"●".repeat(Math.min(o.length,3)):"·"}</i></button>`;
+const lab=k===key(today)?"Hoy · ":"";
+l+=`<h2 class="day" id="s-${k}">${lab}${fmt(d,{weekday:"long",day:"numeric",month:"long"})}</h2>`+(o.length?o.map(e=>{const t=hora(e,d),i=custom.indexOf(e);
+return `<div class="it">${poster(e.t)}<div class="inf"><div class="t">${esc(e.t)}</div><div class="pl" style="--c:${COL[e.p]||"var(--ot)"}">${esc(e.p)}</div><div class="h${t?"":" n"}">${t||"Hora por confirmar"}</div></div>${i>=0?`<button class="x" data-x="${i}" aria-label="Eliminar">×</button>`:""}</div>`}).join(""):`<div class="empty">Sin estrenos${filt!=="Todas"?" en "+esc(filt):""}.</div>`)}
+$("days").innerHTML=s;$("list").innerHTML=l;
+$("pend").innerHTML=PEND.map(x=>`<li>${esc(x)}</li>`).join("")}
+function go(k){const el=$("s-"+k);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})}
+document.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;
+if(b.dataset.d)return go(b.dataset.d);
+if(b.dataset.p)filt=b.dataset.p;
+else if(b.dataset.x){custom.splice(+b.dataset.x,1);sv("anime_custom",custom)}
+else if(b.id==="prev"||b.id==="next")anchor.setUTCDate(anchor.getUTCDate()+(b.id==="next"?7:-7));
+else if(b.id==="hoy"){anchor=new Date(today);draw();return go(key(today))}
+else return;draw()});
+document.addEventListener("change",ev=>{const f=ev.target;if(!f.dataset||!f.dataset.k||!f.files[0])return;
+const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=180;c.height=252;
+const x=c.getContext("2d"),sc=Math.max(180/im.width,252/im.height),w=im.width*sc,h=im.height*sc;x.drawImage(im,(180-w)/2,(252-h)/2,w,h);
+imgs[f.dataset.k]=c.toDataURL("image/jpeg",.75);sv("anime_img",imgs);draw()};im.src=r.result};r.readAsDataURL(f.files[0])});
+$("f").onsubmit=ev=>{ev.preventDefault();custom.push({t:$("fn").value.trim(),p:$("fp").value,w:+$("fd").value,h:$("ft").value||null,loc:true,s:"2026-01-01",e:"2027-12-31"});sv("anime_custom",custom);$("f").reset();draw()};
+draw();setTimeout(()=>go(key(today)),50);
+</script></body></html>
